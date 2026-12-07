@@ -9,10 +9,14 @@ body{font-family:Arial,sans-serif;background:#10182b;color:white;margin:0;paddin
 header{text-align:center}
 h1{color:#65d5ff}
 main{max-width:650px;margin:30px auto;background:#1c2942;padding:22px;border-radius:15px}
-input{width:65%;padding:12px;border-radius:8px;border:0}
-button{padding:12px;background:#65d5ff;border:0;border-radius:8px}
-.message{background:#29364d;padding:10px;margin:10px 0;border-radius:8px}
+.ai-options{display:grid;grid-template-columns:1fr;gap:10px;margin:16px 0}
+.ai-option{background:#29364d;color:white;border:1px solid #526783;cursor:pointer}
+.ai-option.selected{background:#17648a;border:2px solid #65d5ff}
+input{width:65%;padding:12px;border-radius:8px;border:0;box-sizing:border-box}
+button{padding:12px;background:#65d5ff;border:0;border-radius:8px;cursor:pointer}
+.message{background:#29364d;padding:10px;margin:10px 0;border-radius:8px;overflow-wrap:anywhere}
 .user{text-align:right;background:#214b69}
+#ai-status{background:#142238;padding:12px;border-radius:8px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -22,30 +26,60 @@ button{padding:12px;background:#65d5ff;border:0;border-radius:8px}
 </header>
 <main>
 <h2>Chào mừng đến với PHUONG</h2>
-<p>Hệ sinh thái kết nối các công cụ trí tuệ nhân tạo.</p>
+<p>Trung tâm lựa chọn và kết nối các công cụ trí tuệ nhân tạo.</p>
+
+<h2>Chọn AI</h2>
+<div class="ai-options">
+<button class="ai-option selected" type="button" data-ai="ChatGPT">ChatGPT – OpenAI</button>
+<button class="ai-option" type="button" data-ai="Gemini">Gemini – Google</button>
+<button class="ai-option" type="button" data-ai="PHUONG AI">PHUONG AI – Trung tâm</button>
+</div>
+
+<p id="ai-status">Đã chọn ChatGPT – OpenAI. Chưa kết nối AI thật.</p>
+
 <h2>Trò chuyện thử</h2>
 <div id="messages">
-<div class="message">Xin chào! Đây là giao diện trò chuyện thử. AI chưa được kết nối.</div>
+<div class="message">Xin chào! Chào mừng đến với PHUONG AI CONNECT.</div>
 </div>
+
 <form id="chat">
 <input id="question" placeholder="Nhập tin nhắn..." required>
 <button type="submit">Gửi</button>
 </form>
-<p>Đây là bản demo, chưa kết nối AI thật.</p>
+
+<p>Đây là bản demo. Tin nhắn chưa được gửi đến dịch vụ AI.</p>
 </main>
+
 <script>
+let selectedAI = 'ChatGPT';
+
+document.querySelectorAll('.ai-option').forEach(function(button){
+button.addEventListener('click',function(){
+selectedAI = button.dataset.ai;
+document.querySelectorAll('.ai-option').forEach(function(item){
+item.classList.toggle('selected',item === button);
+});
+document.getElementById('ai-status').textContent =
+'Đã chọn ' + selectedAI + '. Chưa kết nối AI thật.';
+});
+});
+
 document.getElementById('chat').addEventListener('submit',function(e){
 e.preventDefault();
 const input=document.getElementById('question');
 const box=document.getElementById('messages');
+
 const user=document.createElement('div');
 user.className='message user';
 user.textContent=input.value;
 box.appendChild(user);
+
 const reply=document.createElement('div');
 reply.className='message';
-reply.textContent='Đây là bản demo. AI chưa được kết nối nên chưa thể trả lời.';
+reply.textContent='PHUONG AI CONNECT: ' + selectedAI +
+' chưa được kết nối nên chưa thể trả lời.';
 box.appendChild(reply);
+
 input.value='';
 });
 </script>
