@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101a2b">
+<title>PHUONG AI VERIFY — Kiểm chứng thông tin</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131f33;--line:#2a3b55;--text:#eef5ff;--muted:#a8b8cc;--cyan:#70d7ef;--green:#5dd6a0;--red:#ff8585;--amber:#f4c66b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172943 0,#0b1220 55%);color:var(--text);font:16px/1.55 Arial,sans-serif}
+header{max-width:980px;margin:auto;padding:28px 18px 12px}.brand{font-size:13px;letter-spacing:.16em;color:var(--cyan);font-weight:700}h1{font-size:clamp(27px,5vw,42px);line-height:1.12;margin:8px 0}header p{color:var(--muted);margin:8px 0 0}
+main{max-width:980px;margin:auto;padding:14px 18px 48px}.panel{background:linear-gradient(160deg,rgba(25,41,65,.96),rgba(16,28,46,.98));border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0002}
+h2{font-size:19px;margin:0 0 12px}label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+textarea,input,select{width:100%;border:1px solid #40536e;border-radius:10px;background:#0c1728;color:var(--text);padding:12px;font:inherit}textarea{min-height:120px;resize:vertical}input::placeholder,textarea::placeholder{color:#8294aa}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}button{border:0;border-radius:10px;padding:11px 15px;background:var(--cyan);color:#071522;font-weight:700;cursor:pointer}button.secondary{background:#293d58;color:var(--text);border:1px solid #40536e}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.note{font-size:13px;color:var(--muted)}.warning{border-left:3px solid var(--amber);padding:10px 12px;background:#3a301b55;border-radius:8px;color:#f5dfb2;font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.step{padding:12px;background:#0d192a;border:1px solid var(--line);border-radius:12px}.step b{display:block;margin-bottom:4px}.step span{font-size:13px;color:var(--muted)}
+.claim{border:1px solid var(--line);background:#0e1a2b;border-radius:12px;padding:14px;margin-top:12px}.claimhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.claim p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}.pill{font-size:12px;padding:4px 8px;border-radius:99px;background:#293d58;white-space:nowrap}.pill.support{color:var(--green)}.pill.refute{color:var(--red)}.pill.unknown{color:var(--amber)}
+.sources{font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin:8px 0}.sources a{color:var(--cyan)}footer{max-width:980px;margin:auto;padding:0 18px 28px;color:var(--muted);font-size:12px}
+@media(max-width:640px){.grid,.steps{grid-template-columns:1fr}.panel{padding:16px}header{padding-top:22px}.actions>*{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand">PHUONG TRAN · AI CONNECT</div><h1>PHUONG AI VERIFY</h1><p>Không vội tin. Truy nguồn. Đối chiếu bằng chứng.</p></header>
+<main>
+<section class="panel">
+<h2>01 · Thông tin cần kiểm chứng</h2>
+<label for="claim">Nhận định hoặc nội dung cần kiểm tra</label>
+<textarea id="claim" placeholder="Dán một câu khẳng định, đoạn văn hoặc nội dung bài viết..."></textarea>
+<div class="grid">
+<div><label for="article">Đường dẫn bài viết (nếu có)</label><input id="article" type="url" placeholder="https://..."></div>
+<div><label for="date">Ngày đăng được nêu (nếu biết)</label><input id="date" placeholder="Ví dụ: 20/12/2026"></div>
+</div>
+<div class="actions"><button id="add">＋ Thêm nhận định vào hồ sơ</button><button class="secondary" id="search" type="button">Tìm nguồn độc lập trên web ↗</button></div>
+<p class="note">Nút tìm kiếm mở kết quả tìm kiếm trong tab mới. Công cụ không tự đọc web và không tự xác nhận sự thật.</p>
+</section>
+<section class="panel">
+<h2>02 · Danh sách nhận định và đánh giá</h2>
+<p class="note">Thêm từng nhận định riêng. Sau khi đọc nguồn, bạn có thể ghi trạng thái đánh giá tạm thời và đính kèm liên kết bằng chứng.</p>
+<div id="claims"><p class="note" id="empty">Chưa có nhận định nào trong hồ sơ.</p></div>
+</section>
+<section class="panel">
+<h2>03 · Quy trình kiểm chứng</h2>
+<div class="steps">
+<div class="step"><b>1. Tìm nguồn gốc</b><span>Tìm tài liệu, thông báo hoặc bài đăng đầu tiên; kiểm tra ngày và tác giả.</span></div>
+<div class="step"><b>2. Đối chiếu độc lập</b><span>Tìm nguồn có quy trình biên tập hoặc chuyên môn rõ ràng; tránh đếm bài đăng lại là nguồn mới.</span></div>
+<div class="step"><b>3. Kiểm tra bối cảnh</b><span>Đối chiếu địa điểm, thời gian, tiêu đề, trích dẫn và dữ liệu gốc.</span></div>
+<div class="step"><b>4. Ghi rõ giới hạn</b><span>Phân biệt điều đã biết, điều suy luận và điều chưa thể xác minh.</span></div>
+</div>
+</section>
+<section class="panel">
+<h2>04 · Hình ảnh và video</h2>
+<p>Ở phiên bản đầu tiên, hãy lưu liên kết gốc và ghi lại nơi, thời gian, người đăng được cho là có liên quan. Chưa tải ảnh/video lên hoặc kết luận thật–giả tự động.</p>
+<div class="warning">Một hình ảnh rõ nét hoặc video lan truyền rộng không tự chứng minh sự kiện đã diễn ra đúng như chú thích. Cần xác minh nguồn gốc và bối cảnh bằng nguồn độc lập.</div>
+<p class="note">Phần phân tích trực tiếp ảnh/video sẽ được bổ sung sau khi có cách xử lý an toàn, minh bạch và không phát sinh phí.</p>
+</section>
+<section class="panel">
+<h2>05 · Kết luận cần dùng thận trọng</h2>
+<ul>
+<li><b style="color:var(--green)">Có bằng chứng ủng hộ:</b> nguồn đáng tin cậy hỗ trợ nhận định.</li>
+<li><b style="color:var(--red)">Bị bằng chứng bác bỏ:</b> bằng chứng đáng tin cậy mâu thuẫn với nhận định.</li>
+<li><b style="color:var(--amber)">Chưa xác minh:</b> bằng chứng chưa đủ, nguồn không rõ hoặc còn tranh luận.</li>
+</ul>
+<p class="note">Đây là sổ tay hỗ trợ kiểm chứng, không phải chứng nhận tự động. Người dùng cần đọc nguồn gốc trước khi chọn trạng thái.</p>
+</section>
+</main>
+<footer>PHUONG AI VERIFY · Bản thử nghiệm tĩnh · Không gửi nội dung đến máy chủ, không dùng API trả phí, không lưu hồ sơ sau khi đóng hoặc tải lại trang.</footer>
+<script>
+const claimInput=document.getElementById('claim'),articleInput=document.getElementById('article'),dateInput=document.getElementById('date'),list=document.getElementById('claims'),empty=document.getElementById('empty');
+function make(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
+document.getElementById('add').addEventListener('click',()=>{
+ const value=claimInput.value.trim();if(!value){claimInput.focus();return;}
+ if(empty)empty.remove();
+ const card=make('article','claim'),head=make('div','claimhead'),p=make('p','',value),status=make('span','pill unknown','Chưa xác minh');head.append(p,status);card.append(head);
+ const meta=make('div','sources');
+ if(articleInput.value.trim()){const a=make('a','',articleInput.value.trim());a.href=articleInput.value.trim();a.target='_blank';a.rel='noopener noreferrer';a.textContent='Mở bài viết gốc';meta.append(a);}
+ if(dateInput.value.trim()){if(meta.childNodes.length)meta.append(document.createTextNode(' · '));meta.append(document.createTextNode('Ngày nêu: '+dateInput.value.trim()));}
+ card.append(meta);
+ const controls=make('div','grid'),select=make('select');
+ [['unknown','Chưa xác minh'],['support','Có bằng chứng ủng hộ'],['refute','Bị bằng chứng bác bỏ']].forEach(([v,t])=>{const o=make('option','',t);o.value=v;select.append(o);});
+ const source=make('input');source.type='url';source.placeholder='Dán URL nguồn bằng chứng';
+ const sourceBox=make('div');sourceBox.append(make('label','','Liên kết bằng chứng'),source);
+ const selectBox=make('div');selectBox.append(make('label','','Trạng thái do bạn đánh giá'),select);controls.append(selectBox,sourceBox);card.append(controls);
+ const evidenceLink=make('div','sources');card.append(evidenceLink);
+ select.addEventListener('change',()=>{status.className='pill '+select.value;status.textContent=select.options[select.selectedIndex].text;});
+ source.addEventListener('change',()=>{evidenceLink.replaceChildren();if(source.value.trim()){const a=make('a','',source.value.trim());a.href=source.value.trim();a.target='_blank';a.rel='noopener noreferrer';a.textContent='Mở nguồn bằng chứng ↗';evidenceLink.append(a);}});
+ list.prepend(card);claimInput.value='';articleInput.value='';dateInput.value='';
+});
+document.getElementById('search').addEventListener('click',()=>{const q=claimInput.value.trim()||articleInput.value.trim();if(!q){claimInput.focus();return;}window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener,noreferrer');});
+</script>
+</body></html>
